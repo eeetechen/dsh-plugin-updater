@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Plugin updater",
+    "description": "Automatically updates other plugins to their newest version every 30 minutes, waits for running sessions, shows a background watermark, and reminds when a restart is needed.",
+    "detail": "docs/DETAIL.md"
+  }
+}

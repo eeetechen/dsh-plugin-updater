@@ -1,0 +1,17 @@
+# dependencies / build output
+node_modules/
+dist/
+coverage/
+
+# logs
+*.log
+npm-debug.log*
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# local tarballs
+*.tgz

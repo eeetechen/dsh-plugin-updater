@@ -1,0 +1,57 @@
+{
+  "name": "@eeetechen12138/dsh-plugin-updater",
+  "version": "0.1.0",
+  "description": "Automatically updates other plugins to their latest version every 30 minutes, waiting for running sessions to finish, with a background watermark and restart notices.",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "plugin",
+    "updater",
+    "auto-update"
+  ],
+  "author": "eeetechen",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eeetechen/dsh-plugin-updater.git"
+  },
+  "homepage": "https://github.com/eeetechen/dsh-plugin-updater#readme",
+  "bugs": {
+    "url": "https://github.com/eeetechen/dsh-plugin-updater/issues"
+  },
+  "type": "module",
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs/DETAIL.md",
+    "icon.svg"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  }
+}

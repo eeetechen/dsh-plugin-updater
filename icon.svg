@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Original artwork for dsh-plugin-updater: a pinwheel base (the DSH plugin
+       glyph idea) with a circular-arrows refresh mark in the brand blue. -->
+  <defs>
+    <linearGradient id="pu-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f6ef7"/>
+      <stop offset="1" stop-color="#247bbf"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="none" stroke="url(#pu-g)" stroke-width="4"/>
+  <g fill="url(#pu-g)">
+    <path d="M32 12a20 20 0 0 1 17.3 10h-8.6A12 12 0 0 0 32 20z" opacity="0.55"/>
+    <path d="M49.3 22A20 20 0 0 1 45.7 44.9l-4.3-7.4A12 12 0 0 0 44 32z" opacity="0.8"/>
+    <path d="M45.7 44.9A20 20 0 0 1 24 49.3l4.3-7.4A12 12 0 0 0 38.6 41z"/>
+    <path d="M24 49.3A20 20 0 0 1 12 32l8.6 0A12 12 0 0 0 26 41z" opacity="0.55"/>
+    <path d="M12 32a20 20 0 0 1 10-17.3v8.6A12 12 0 0 0 20 32z" opacity="0.8"/>
+  </g>
+  <circle cx="32" cy="32" r="5" fill="none" stroke="url(#pu-g)" stroke-width="3.5"/>
+  <path d="M46 50l6 6m0-6l-6 6" stroke="#247bbf" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>

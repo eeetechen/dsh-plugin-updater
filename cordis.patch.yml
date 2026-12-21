@@ -1,0 +1,10 @@
+# @eeetechen12138/dsh-plugin-updater bundle patch: one dual-face row.
+# The row id must match the package name for the client module registry.
+- insert:
+    - id: '@eeetechen12138/dsh-plugin-updater'
+      name: '@eeetechen12138/dsh-plugin-updater'
+      config:
+        intervalMinutes: 30
+        releaseAgeBypass: true
+        includePrereleases: true
+        updateSelf: false
