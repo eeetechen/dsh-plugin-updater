@@ -14,7 +14,10 @@
  * - Every pass updates registry-installed third-party bundles to the newest
  *   version the running DSH accepts — including prereleases and releases
  *   younger than pnpm's 24-hour fresh-release window (`minimumReleaseAge`
- *   is set to 0 only for the duration of each pnpm run and restored after).
+ *   is set to 0 only for the duration of each pnpm run and restored after;
+ *   each freshly updated `name@version` is then recorded in the profile's
+ *   `minimumReleaseAgeExclude`, so later ordinary plugin operations still
+ *   pass pnpm's lockfile policy check).
  * - When the pass ends, the watermark is cleared. A bundle whose new version
  *   needs a restart keeps a visible reminder in the UI until the next
  *   restart; the reminder is memory-only, so a restart clears it naturally.
@@ -97,7 +100,7 @@ function delay(ms) {
  * The whole state machine. Kept as one object so the /state route can publish
  * a consistent snapshot and the client can render it without any protocol.
  */
-class Updater {
+export class Updater {
   constructor(ctx, config) {
     this.ctx = ctx
     this.config = config
@@ -379,10 +382,12 @@ class Updater {
         continue
       }
       if (application === 'applied' && change.changed !== false) {
+        if (bypass) this.rememberFreshRelease(profile, name, target)
         this.ctx.logger.info('plugin-updater: %s %s -> %s', name, from, target)
         return { ...base, to: target, outcome: 'updated' }
       }
       if (application === 'restart-required') {
+        if (bypass) this.rememberFreshRelease(profile, name, target)
         this.ctx.logger.info('plugin-updater: %s %s -> %s (restart required)', name, from, target)
         return { ...base, to: target, outcome: 'updated', restart: true, reason: change.restartReason }
       }
@@ -395,8 +400,11 @@ class Updater {
   /**
    * Set `minimumReleaseAge: 0` in the profile's pnpm-workspace.yaml for the
    * duration of one pnpm run and return a restore function. The original
-   * bytes (or their absence) are restored exactly, so the only lasting
-   * effect is the update itself.
+   * bytes (or their absence) are restored exactly after the pnpm run.
+   * `minimumReleaseAgeExclude` entries added by `rememberFreshRelease` remain:
+   * they are what keeps later ordinary plugin operations (which run under the
+   * profile's real release-age policy) from rejecting the freshly updated
+   * packages in pnpm-lock.yaml.
    */
   withReleaseAgeBypass(profile) {
     const path = join(profile.dir, 'pnpm-workspace.yaml')
@@ -438,6 +446,56 @@ class Updater {
       return () => {}
     }
     return restore
+  }
+
+  /**
+   * Record `<name>@<version>` in the profile's `minimumReleaseAgeExclude`
+   * after a successful bypass update. Without it the next normal pnpm
+   * operation in the profile (for example installing or removing another
+   * plugin) would fail its lockfile policy check until the package is 24
+   * hours old. Existing bytes are preserved; one list item is inserted into
+   * the existing block (or a new block appended when the key is missing).
+   * Best effort: a failure only means that policy check stays strict.
+   */
+  rememberFreshRelease(profile, name, version) {
+    const path = join(profile.dir, 'pnpm-workspace.yaml')
+    let original
+    try {
+      original = existsSync(path) ? readFileSync(path, 'utf8') : undefined
+    } catch {
+      return
+    }
+    if (original === undefined) return
+    if (typeof name !== 'string' || name === '' || typeof version !== 'string' || version === '') return
+    const spec = `${name}@${version}`
+    const keyPattern = /^(?:minimumReleaseAgeExclude|minimum-release-age-exclude):\s*(?:#.*)?$/
+    const escaped = spec.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const quoted = `['"]?${escaped}['"]?`
+    // Already listed on its own (ignoring arbitrary whitespace and quotes)?
+    if (new RegExp(`^\\s*-\\s+${quoted}\\s*(?:#.*)?$`, 'm').test(original)) return
+    const eol = original.includes('\r\n') ? '\r\n' : '\n'
+    const lines = original.split(/\r?\n/)
+    const keyIndex = lines.findIndex(line => keyPattern.test(line))
+    const item = `  - '${spec}'`
+    let next
+    if (keyIndex >= 0) {
+      // The block runs while lines are indented (list items) or blank.
+      let end = keyIndex + 1
+      while (end < lines.length && (/^\s/.test(lines[end]) || lines[end].trim() === '')) end += 1
+      let insertAt = end
+      while (insertAt > keyIndex + 1 && lines[insertAt - 1].trim() === '') insertAt -= 1
+      lines.splice(insertAt, 0, item)
+      next = lines.join(eol)
+    } else {
+      const separator = original === '' || original.endsWith('\n') ? '' : eol
+      next = `${original}${separator}minimumReleaseAgeExclude:${eol}${item}${eol}`
+    }
+    if (next === original) return
+    try {
+      this.writeFile(path, next)
+    } catch (error) {
+      this.ctx.logger.warn('plugin-updater: could not add %s to minimumReleaseAgeExclude: %s', spec, error instanceof Error ? error.message : String(error))
+    }
   }
 
   /** Write a file, best effort; the caller tolerates failures. */

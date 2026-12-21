@@ -1,6 +1,6 @@
 {
   "name": "@eeetechen12138/dsh-plugin-updater",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Automatically updates other plugins to their latest version every 30 minutes, waiting for running sessions to finish, with a background watermark and restart notices.",
   "keywords": [
     "deepseek-harness",

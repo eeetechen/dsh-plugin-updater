@@ -26,7 +26,10 @@ The source lives at [eeetechen/dsh-plugin-updater](https://github.com/eeetechen/
 - Updates are **never held back by pnpm's 24-hour fresh-release window**:
   during each update run the profile's `minimumReleaseAge` is set to `0` and
   restored exactly afterwards, so a version published minutes ago installs
-  immediately.
+  immediately. Each successfully updated `name@version` is then added to the
+  profile's `minimumReleaseAgeExclude`, so later ordinary plugin operations
+  (installing or removing another plugin) still pass pnpm's lockfile policy
+  check instead of rejecting the fresh update.
 - **Running sessions always win.** When the timer fires while sessions are
   running, the pass is deferred and one hook is attached per running session.
   When every hooked session has finished — and the last hook is reclaimed —
