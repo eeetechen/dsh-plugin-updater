@@ -1,6 +1,6 @@
 # Plugin updater (`@eeetechen12138/dsh-plugin-updater`)
 
-English | [中文](../README.md#中文说明)
+English | [简体中文](../README.zh-CN.md)
 
 ## Installation
 

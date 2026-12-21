@@ -1,5 +1,7 @@
 # dsh-plugin-updater
 
+English | [简体中文](./README.zh-CN.md)
+
 A background auto-updater for **DeepSeek Harness (DSH)** plugins.
 It keeps every other registry-installed plugin at its newest version — on **dsh-desktop** and on the **command-line web host** (`dsh --profile web`) alike.
 
@@ -92,22 +94,7 @@ The package layout is intentionally small:
 
 ## 中文说明
 
-`@eeetechen12138/dsh-plugin-updater` 是一个自动更新其他 DSH 插件的插件：
-
-- 插件后台每 30 分钟（可配置）触发一次更新；每次触发先撤回上一轮钩子及监听状态，再检查当前是否有正在运行的会话。
-- 如果有会话在跑，本轮暂不执行，而是给每个运行中的会话挂一个钩子；会话结束钩子即被收回，全部钩子收回后自动开始更新。
-- 如果没有会话在跑，界面右下角显示「正在更新插件」水印并开始后台检查更新，把其他插件升级到最新版；更新期间不受 pnpm 默认 24 小时新版本等待期限制，结束后逐字节还原 `pnpm-workspace.yaml` 中的 `minimumReleaseAge`；成功安装的新版本 `name@version` 会写入 profile 的 `minimumReleaseAgeExclude`，这样之后正常安装或卸载其他插件时，pnpm 的锁文件策略检查也不会因为该版本发布不足 24 小时而报错。
-- 更新结束清除水印；需要重启 DSH 才能生效的插件会在右下角保留提醒。提醒只存在内存里，重启后自然消失。
-- 默认不更新自身，也不动官方、`link:`、`file:`、Git 固定的插件和管理类插件。
-
-安装命令：
-
-```bash
-dsh plugin add @eeetechen12138/dsh-plugin-updater
-dsh plugin --profile web add @eeetechen12138/dsh-plugin-updater
-```
-
-由于 npm 上无作用域的 `dsh-plugin-updater` 已被他人占用，本插件发布在作者 npm scope 下，完整包名为 `@eeetechen12138/dsh-plugin-updater`。
+完整中文文档请见 [README.zh-CN.md](./README.zh-CN.md)。
 
 ## License
 
